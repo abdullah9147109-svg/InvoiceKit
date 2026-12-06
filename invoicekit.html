@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>InvoiceKit — Invoices for freelancers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#F8FAFC;color:#0F172A;margin:0}
+.fade{animation:f .3s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+input,select,textarea{outline:none}input:focus,select:focus,textarea:focus{border-color:#10B981;box-shadow:0 0 0 3px #10B98122}
+@media print{.noprint{display:none!important}body{background:#fff}.inv{border:0!important;box-shadow:none!important}}
+</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const C="bg-white border border-slate-200 rounded-xl";
+const B1="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition";
+const B2="border border-slate-200 bg-white px-3 py-1.5 rounded-lg text-sm hover:bg-slate-50 transition";
+const IN="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm bg-white";
+const go=h=>{location.hash=h};
+const useLS=(k,d)=>{const[v,s]=useState(()=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}});useEffect(()=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},[v]);return[v,s]};
+const day=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const sub=i=>i.items.reduce((x,l)=>x+l.q*l.r,0);
+const total=i=>sub(i)*(1+i.tax/100);
+const M=(n,c)=>c+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const stat=i=>i.status==="Sent"&&i.due<day(0)?"Overdue":i.status;
+const ST={Draft:"bg-slate-100 text-slate-600",Sent:"bg-blue-50 text-blue-700",Paid:"bg-emerald-50 text-emerald-700",Overdue:"bg-red-50 text-red-700"};
+const DS={biz:"Your Business",email:"you@example.com",addr:"123 Main St, City",cur:"$",tax:0};
+const seed=()=>[{id:"a1",num:"INV-001",client:"Northwind Studio",email:"ap@northwind.test",date:day(-20),due:day(-6),items:[{d:"Website design",q:1,r:2400}],tax:0,cur:"$",status:"Sent",notes:""},{id:"a2",num:"INV-002",client:"Lumen Labs",email:"pay@lumen.test",date:day(-12),due:day(2),items:[{d:"Consulting (hours)",q:10,r:120}],tax:5,cur:"$",status:"Paid",notes:""},{id:"a3",num:"INV-003",client:"Orbit Co",email:"hi@orbit.test",date:day(-2),due:day(12),items:[{d:"Monthly retainer",q:1,r:900}],tax:0,cur:"$",status:"Sent",notes:""},{id:"a4",num:"INV-004",client:"Verde Threads",email:"",date:day(0),due:day(14),items:[{d:"Logo pack",q:1,r:450}],tax:0,cur:"$",status:"Draft",notes:""}];
+const Badge=({s})=><span className={"px-2 py-0.5 rounded-full text-xs font-medium "+ST[s]}>{s}</span>;
+const Logo=()=><div className="flex items-center gap-2 font-semibold"><span className="w-7 h-7 rounded-lg bg-emerald-600 text-white grid place-items-center text-sm">▤</span>InvoiceKit</div>;
+
+function Landing(){
+ const[fq,setFq]=useState(0);
+ const faq=[["Is my data safe?","Everything is stored in your own browser. Nothing is sent to a server in this version."],["Can I export a PDF?","Yes. Use Print and choose Save as PDF. The layout is print-ready."],["Which currencies work?","Dollar, euro, pound and rupee symbols, set per invoice."]];
+ return <div className="bg-white min-h-screen">
+ <nav className="border-b"><div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between"><Logo/><button className={B1} onClick={()=>go("app")}>Open app</button></div></nav>
+ <header className="max-w-5xl mx-auto px-4 py-16 grid md:grid-cols-2 gap-10 items-center"><div className="fade"><h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-tight">Invoices that get paid, in two minutes.</h1><p className="text-slate-600 mt-4 text-lg">Create clean invoices, track who has paid, and see what is overdue. No signup, no clutter.</p><div className="flex gap-3 mt-6"><button className={B1+" px-6 py-3"} onClick={()=>go("app")}>Create an invoice</button></div></div>
+  <div className={C+" p-5 shadow-xl"}><div className="flex justify-between"><b>INV-002</b><span className="px-2 py-0.5 rounded-full text-xs bg-emerald-50 text-emerald-700 font-medium">Paid</span></div><div className="text-sm text-slate-500 mt-1">Lumen Labs</div><div className="mt-4 border-t pt-3 text-sm flex justify-between"><span>Consulting (10 h)</span><span>$1,200.00</span></div><div className="text-sm flex justify-between text-slate-500"><span>Tax 5%</span><span>$60.00</span></div><div className="mt-3 p-3 rounded-lg bg-slate-900 text-white flex justify-between"><span>Total</span><b>$1,260.00</b></div></div></header>
+ <section className="bg-slate-50 py-14"><div className="max-w-5xl mx-auto px-4 grid sm:grid-cols-3 gap-4">{[["Live preview","See the invoice update as you type."],["Status tracking","Draft, sent, paid and automatic overdue flags."],["Print to PDF","Clean layout without any app clutter."]].map(x=><div key={x[0]} className={C+" p-5"}><b>{x[0]}</b><p className="text-sm text-slate-600 mt-1">{x[1]}</p></div>)}</div></section>
+ <section className="max-w-2xl mx-auto px-4 py-14"><h2 className="text-2xl font-semibold mb-4">FAQ</h2>{faq.map((f,i)=><div key={i} className="border-b"><button className="w-full text-left py-3 flex justify-between font-medium" onClick={()=>setFq(fq===i?-1:i)}>{f[0]}<span>{fq===i?"−":"+"}</span></button>{fq===i&&<p className="pb-3 text-sm text-slate-600 fade">{f[1]}</p>}</div>)}</section>
+ <footer className="border-t text-sm text-slate-500 py-6 text-center">© 2026 InvoiceKit</footer></div>;
+}
+
+function Editor({inv,s,save,back}){
+ const[v,setV]=useState(inv);const set=(k,x)=>setV({...v,[k]:x});
+ const it=(i,k,x)=>setV({...v,items:v.items.map((l,j)=>j===i?{...l,[k]:k==="d"?x:+x||0}:l)});
+ return <div className="grid xl:grid-cols-2 gap-5 fade"><div className={C+" p-5 space-y-3 noprint self-start"}>
+  <div className="grid grid-cols-2 gap-3"><div><label className="text-xs font-medium">Client</label><input className={IN} value={v.client} onChange={e=>set("client",e.target.value)}/></div><div><label className="text-xs font-medium">Client email</label><input className={IN} value={v.email} onChange={e=>set("email",e.target.value)}/></div>
+  <div><label className="text-xs font-medium">Invoice date</label><input type="date" className={IN} value={v.date} onChange={e=>set("date",e.target.value)}/></div><div><label className="text-xs font-medium">Due date</label><input type="date" className={IN} value={v.due} onChange={e=>set("due",e.target.value)}/></div>
+  <div><label className="text-xs font-medium">Currency</label><select className={IN} value={v.cur} onChange={e=>set("cur",e.target.value)}>{["$","€","£","₹"].map(c=><option key={c}>{c}</option>)}</select></div><div><label className="text-xs font-medium">Tax %</label><input type="number" className={IN} value={v.tax} onChange={e=>set("tax",+e.target.value||0)}/></div></div>
+  <div><label className="text-xs font-medium">Line items</label>{v.items.map((l,i)=><div key={i} className="grid grid-cols-[1fr_60px_80px_28px] gap-2 mb-2"><input className={IN} placeholder="Description" value={l.d} onChange={e=>it(i,"d",e.target.value)}/><input className={IN} type="number" value={l.q} onChange={e=>it(i,"q",e.target.value)}/><input className={IN} type="number" value={l.r} onChange={e=>it(i,"r",e.target.value)}/><button className="text-slate-400 hover:text-red-500" onClick={()=>setV({...v,items:v.items.filter((_,j)=>j!==i)})}>✕</button></div>)}<button className={B2} onClick={()=>setV({...v,items:[...v.items,{d:"",q:1,r:0}]})}>+ Add line</button></div>
+  <div><label className="text-xs font-medium">Notes</label><textarea rows="2" className={IN} value={v.notes} onChange={e=>set("notes",e.target.value)} placeholder="Payment details, thank-you note..."/></div>
+  <div className="flex flex-wrap gap-2 items-center"><select className={IN+" !w-auto"} value={v.status} onChange={e=>set("status",e.target.value)}>{["Draft","Sent","Paid"].map(x=><option key={x}>{x}</option>)}</select><button className={B1} onClick={()=>save(v)}>Save invoice</button><button className={B2} onClick={()=>window.print()}>Print / PDF</button><button className={B2} onClick={back}>Back</button></div></div>
+ <div className="inv bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8 text-sm"><div className="flex justify-between"><div><div className="text-xl font-semibold">{s.biz}</div><div className="text-slate-500">{s.addr}<br/>{s.email}</div></div><div className="text-right"><div className="text-2xl font-semibold tracking-tight">INVOICE</div><div className="text-slate-500">{v.num}</div><div className="mt-1"><Badge s={stat(v)}/></div></div></div>
+  <div className="grid grid-cols-2 mt-6 gap-4"><div><div className="text-xs text-slate-500">BILLED TO</div><b>{v.client||"—"}</b><div className="text-slate-500">{v.email}</div></div><div className="text-right text-slate-600">Issued {v.date}<br/>Due {v.due}</div></div>
+  <table className="w-full mt-6 text-left"><thead className="text-xs text-slate-500 border-b"><tr><th className="py-2">Description</th><th>Qty</th><th>Rate</th><th className="text-right">Amount</th></tr></thead><tbody>{v.items.map((l,i)=><tr key={i} className="border-b border-slate-100"><td className="py-2">{l.d||"—"}</td><td>{l.q}</td><td>{M(l.r,v.cur)}</td><td className="text-right">{M(l.q*l.r,v.cur)}</td></tr>)}</tbody></table>
+  <div className="mt-4 ml-auto w-56 space-y-1"><div className="flex justify-between text-slate-600"><span>Subtotal</span><span>{M(sub(v),v.cur)}</span></div><div className="flex justify-between text-slate-600"><span>Tax ({v.tax}%)</span><span>{M(sub(v)*v.tax/100,v.cur)}</span></div><div className="flex justify-between font-semibold text-base pt-2 border-t"><span>Total</span><span>{M(total(v),v.cur)}</span></div></div>
+  {v.notes&&<p className="mt-6 text-slate-500">{v.notes}</p>}</div></div>;
+}
+
+function AppView(){
+ const[iv,setIv]=useLS("ik_inv",null);const[s,setS]=useLS("ik_set",DS);const[tab,setTab]=useState("dash");const[ed,setEd]=useState(null);const[q,setQ]=useState("");
+ useEffect(()=>{if(!iv)setIv(seed())},[]);if(!iv)return null;
+ const save=v=>{setIv(iv.some(i=>i.id===v.id)?iv.map(i=>i.id===v.id?v:i):[v,...iv]);setEd(null);setTab("list")};
+ const nw=()=>{setEd({id:"i"+Date.now(),num:"INV-"+String(iv.length+1).padStart(3,"0"),client:"",email:"",date:day(0),due:day(14),items:[{d:"",q:1,r:0}],tax:s.tax,cur:s.cur,status:"Draft",notes:""})};
+ const paid=iv.filter(i=>i.status==="Paid"),out=iv.filter(i=>i.status==="Sent"),od=iv.filter(i=>stat(i)==="Overdue");
+ const sum=a=>a.reduce((x,i)=>x+total(i),0);
+ const K=[["Paid",sum(paid)],["Outstanding",sum(out)],["Overdue",sum(od)],["Invoices",iv.length]];
+ const rows=iv.filter(i=>(i.client+i.num).toLowerCase().includes(q.toLowerCase()));
+ const T=[["dash","Dashboard"],["list","Invoices"],["set","Settings"]];
+ return <div className="min-h-screen"><header className="noprint bg-white border-b"><div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between"><button onClick={()=>go("")}><Logo/></button><div className="flex gap-1">{T.map(t=><button key={t[0]} onClick={()=>{setEd(null);setTab(t[0])}} className={"px-3 py-1.5 rounded-lg text-sm "+(tab===t[0]&&!ed?"bg-slate-100 font-medium":"text-slate-600")}>{t[1]}</button>)}<button className={B1+" ml-2"} onClick={nw}>+ New</button></div></div></header>
+ <main className="max-w-6xl mx-auto p-4 sm:p-6">
+  {ed?<Editor key={ed.id} inv={ed} s={s} save={save} back={()=>setEd(null)}/>:<>
+  {tab==="dash"&&<div className="fade space-y-5"><div className="grid grid-cols-2 lg:grid-cols-4 gap-4">{K.map((k,i)=><div key={k[0]} className={C+" p-4"}><div className="text-xs text-slate-500">{k[0]}</div><div className={"text-2xl font-semibold mt-1 "+(k[0]==="Overdue"&&k[1]>0?"text-red-600":"")}>{i===3?k[1]:M(k[1],s.cur)}</div></div>)}</div><p className="text-xs text-slate-500">Sample invoices are demo data. Delete them or edit freely.</p></div>}
+  {(tab==="list"||tab==="dash")&&<div className={"fade "+(tab==="dash"?"mt-2":"")}><div className="flex justify-between items-center mb-3"><h3 className="font-semibold">{tab==="dash"?"Recent invoices":"All invoices"}</h3><input className={IN+" !w-48"} placeholder="Search..." value={q} onChange={e=>setQ(e.target.value)}/></div>
+   <div className={C+" overflow-x-auto"}><table className="w-full text-sm text-left"><thead className="text-xs text-slate-500 bg-slate-50 border-b"><tr>{["No.","Client","Due","Total","Status",""].map(h=><th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead><tbody>{(tab==="dash"?rows.slice(0,5):rows).map(i=><tr key={i.id} className="border-b last:border-0 hover:bg-slate-50"><td className="px-4 py-3 font-medium">{i.num}</td><td className="px-4">{i.client||"—"}</td><td className="px-4 text-slate-500">{i.due}</td><td className="px-4">{M(total(i),i.cur)}</td><td className="px-4"><Badge s={stat(i)}/></td><td className="px-4 whitespace-nowrap text-xs space-x-3 text-emerald-700"><button onClick={()=>setEd(i)}>Open</button>{i.status!=="Paid"&&<button onClick={()=>setIv(iv.map(x=>x.id===i.id?{...x,status:"Paid"}:x))}>Mark paid</button>}<button className="text-red-600" onClick={()=>setIv(iv.filter(x=>x.id!==i.id))}>Delete</button></td></tr>)}{!rows.length&&<tr><td colSpan="6" className="p-8 text-center text-slate-500">No invoices found.</td></tr>}</tbody></table></div></div>}
+  {tab==="set"&&<div className={C+" p-5 max-w-lg space-y-3 fade"}>{[["biz","Business name"],["email","Email"],["addr","Address"]].map(x=><div key={x[0]}><label className="text-xs font-medium">{x[1]}</label><input className={IN} value={s[x[0]]} onChange={e=>setS({...s,[x[0]]:e.target.value})}/></div>)}<div className="flex gap-3"><div><label className="text-xs font-medium">Default currency</label><select className={IN} value={s.cur} onChange={e=>setS({...s,cur:e.target.value})}>{["$","€","£","₹"].map(c=><option key={c}>{c}</option>)}</select></div><div><label className="text-xs font-medium">Default tax %</label><input type="number" className={IN} value={s.tax} onChange={e=>setS({...s,tax:+e.target.value||0})}/></div></div><p className="text-xs text-slate-500">Saved automatically in your browser.</p></div>}</>}
+ </main></div>;
+}
+function App(){const[h,setH]=useState(location.hash.slice(1));useEffect(()=>{const c=()=>{setH(location.hash.slice(1));scrollTo(0,0)};addEventListener("hashchange",c);return()=>removeEventListener("hashchange",c)},[]);return h==="app"?<AppView/>:<Landing/>}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
